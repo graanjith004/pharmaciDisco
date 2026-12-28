@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Design tokens. Values come from the reference dashboard. */
+:root {
+  color-scheme: light;
+  --surface: #fbf9f6; --card: #ffffff; --sunken: #f5f3f0; --line: #d9d9e2;
+  --ink: #1b1c1a; --muted: #555866;
+  --primary: #0037b0; --on-primary: #ffffff; --tint: #efefff; --on-tint: #002682;
+  --ok: #0d7a5f; --ok-bg: #d1fae5; --ok-ink: #065f46;
+  --warn: #b45309; --warn-bg: #fef3c7; --warn-ink: #92400e;
+  --bad: #ba1a1a; --bad-bg: #ffdad6; --bad-ink: #93000a;
+}
+/* Each role gets its own accent, so it is always clear whose workspace this is. */
+[data-role='tenant'] { --primary: #0d7a5f; --tint: #e0f5ed; --on-tint: #065f46; }
+[data-role='user'] { --primary: #a73a00; --tint: #ffede4; --on-tint: #7a2a00; }
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #131412; --card: #1b1c1a; --sunken: #232422; --line: #3a3b3f;
+  --ink: #e4e2df; --muted: #b3b4c2;
+  --primary: #b7c4ff; --on-primary: #002682; --tint: #1e294d; --on-tint: #dce1ff;
+  --ok: #5fd3ae; --ok-bg: #0c3a2e; --ok-ink: #b5f2dc;
+  --warn: #f2b45c; --warn-bg: #43300c; --warn-ink: #fde3b0;
+  --bad: #ffb4ab; --bad-bg: #5c1210; --bad-ink: #ffdad6;
+}
+[data-theme='dark'][data-role='tenant'] { --primary: #7adbb8; --on-primary: #00382a; --tint: #143a2f; --on-tint: #b5f2dc; }
+[data-theme='dark'][data-role='user'] { --primary: #ffb599; --on-primary: #5a1c00; --tint: #47230f; --on-tint: #ffdccd; }
+
+@theme inline {
+  --color-surface: var(--surface); --color-card: var(--card); --color-sunken: var(--sunken); --color-line: var(--line);
+  --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-primary: var(--primary); --color-on-primary: var(--on-primary);
+  --color-tint: var(--tint); --color-on-tint: var(--on-tint);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-ok-ink: var(--ok-ink);
+  --color-warn: var(--warn); --color-warn-bg: var(--warn-bg); --color-warn-ink: var(--warn-ink);
+  --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-bad-ink: var(--bad-ink);
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Instrument Sans', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --animate-tick: tick 260ms var(--ease-enter);
+  --animate-rise: rise 220ms var(--ease-enter);
+}
+
+@keyframes tick { from { opacity: 0; transform: translateY(0.35em); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+@layer base {
+  body { @apply bg-surface text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold text-balance; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  ::selection { background: var(--tint); color: var(--on-tint); }
+}
+
+/* Side drawer and centred dialog on the native <dialog>: focus trap and Esc come free. */
+dialog {
+  opacity: 0;
+  transition: opacity 200ms, translate 220ms var(--ease-enter), overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+dialog[open] { opacity: 1; translate: 0 0; }
+dialog::backdrop { background: rgb(20 20 20 / 0.45); }
+.drawer { translate: 40px 0; }
+.modal { translate: 0 12px; }
+@starting-style {
+  dialog[open] { opacity: 0; }
+  .drawer[open] { translate: 40px 0; }
+  .modal[open] { translate: 0 12px; }
+}
+
+/* On phones each table row becomes a small card, with its column name beside every value. */
+@media (max-width: 639px) {
+  .data-table, .data-table tbody { display: block; }
+  .data-table thead { @apply sr-only; }
+  .data-table tr { display: block; padding: 12px 16px; }
+  .data-table td { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 5px 0; text-align: right; }
+  .data-table td::before { content: attr(data-label); @apply text-muted text-[13px] shrink-0; }
+  .data-table td:first-child { text-align: left; }
+  .data-table td[data-label=''] { justify-content: flex-end; }
+  .data-table td:first-child::before, .data-table td[data-label='']::before { content: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
