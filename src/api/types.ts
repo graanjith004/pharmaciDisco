@@ -1,4 +1,5 @@
-export type Role = 'admin' | 'tenant' | 'user'
+/** `user` is counter staff. `customer` shops online in the MediCart store. */
+export type Role = 'admin' | 'tenant' | 'user' | 'customer'
 export type Status = 'Active' | 'Inactive'
 
 export interface Entity {
@@ -76,6 +77,7 @@ export interface AdminStats {
 export interface TenantStats {
   stores: number
   staff: number
+  customers: number
   lowStock: number
   revenueToday: number
   week: { date: string; total: number }[]

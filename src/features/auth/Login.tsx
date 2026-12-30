@@ -1,4 +1,4 @@
-import { ChevronRight, ShieldCheck, ShoppingCart, Store } from 'lucide-react'
+import { ChevronRight, ShieldCheck, ShoppingBag, ShoppingCart, Store } from 'lucide-react'
 import { useId, type FormEvent } from 'react'
 import { api } from '../../api/api'
 import { errorMessage, IS_DEMO } from '../../api/baseQuery'
@@ -11,6 +11,7 @@ const DEMO = [
   { email: 'admin@retail.test', icon: ShieldCheck, label: 'Admin', note: 'Runs the platform' },
   { email: 'tenant@retail.test', icon: Store, label: 'Tenant', note: 'Owns ABC Pharmacy' },
   { email: 'user@retail.test', icon: ShoppingCart, label: 'Staff', note: 'Sells at the counter' },
+  { email: 'customer@retail.test', icon: ShoppingBag, label: 'Customer', note: 'Shops online at ABC Pharmacy' },
 ]
 const INPUT = 'min-h-12 w-full rounded-lg border border-line bg-card px-3.5 text-base focus:outline-2 focus:-outline-offset-1 focus:outline-primary'
 
@@ -41,7 +42,7 @@ export default function Login() {
           <div className="absolute top-1/3 left-1/3 size-1/3 bg-[#fd651e]" />
         </div>
         <h2 className="relative max-w-md text-[44px] leading-[1.08] tracking-tight">Every store, shelf and sale in one place.</h2>
-        <p className="relative mt-4 max-w-sm text-[#cad3ff]">Admins, pharmacy owners and counter staff each sign in to their own workspace.</p>
+        <p className="relative mt-4 max-w-sm text-[#cad3ff]">Admins, pharmacy owners, counter staff and online customers each sign in to their own space.</p>
       </section>
 
       <main className="flex flex-col p-5 sm:p-8">

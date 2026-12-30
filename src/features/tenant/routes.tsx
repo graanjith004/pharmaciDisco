@@ -132,6 +132,47 @@ function Staff() {
   )
 }
 
+/** Online customers sign in to the MediCart store. Created like staff, but with no store. */
+function CustomerActions({ person }: { person: User }) {
+  const [update, { isLoading }] = api.useUpdateCustomerMutation()
+  const [editing, setEditing] = useState(false)
+  const notify = useNotify()
+  const next = person.status === 'Active' ? 'Inactive' : 'Active'
+  return (
+    <span className="flex items-center justify-end gap-1">
+      <IconButton icon={Pencil} label={`Edit ${person.name}`} onClick={() => setEditing(true)} />
+      <Button size="sm" variant="secondary" busy={isLoading}
+        onClick={() => notify(update({ id: person.id, status: next }).unwrap(), `${person.name} is now ${next}`)}>
+        {person.status === 'Active' ? 'Deactivate' : 'Activate'}
+      </Button>
+      {editing && <FormDrawer title="Edit customer" submitLabel="Save customer" onClose={() => setEditing(false)}
+        fields={[{ name: 'name', label: 'Name', value: person.name }]}
+        onSubmit={(v) => update({ id: person.id, ...v }).unwrap()} />}
+    </span>
+  )
+}
+const customerColumns: Column<User>[] = [
+  { label: 'Name', cell: (u) => <Name main={u.name} sub={u.email} /> },
+  { label: 'Status', cell: (u) => <StatusBadge status={u.status} /> },
+  { label: '', cell: (u) => <CustomerActions person={u} /> },
+]
+function Customers() {
+  const list = useListState()
+  const query = api.useCustomersQuery(list.params, useLive())
+  const [create] = api.useCreateCustomerMutation()
+  return (
+    <div className="grid gap-6">
+      <PageHeader title="Customers" note="People who shop online in your MediCart store.">
+        <CreateButton label="Add customer" onCreate={(v) => create(v).unwrap()} fields={[
+          { name: 'name', label: 'Name', placeholder: 'Meena Raj' },
+          { name: 'email', label: 'Email', type: 'email', hint: 'They sign in to the store with this email.' },
+        ]} />
+      </PageHeader>
+      <ResourceTable query={query} list={list} columns={customerColumns} filters={STATUS_FILTERS} searchLabel="Search name or email" empty="No customers yet. Add your first one." />
+    </div>
+  )
+}
+
 const productFields = (p?: Product): Field[] => [
   { name: 'name', label: 'Product name', value: p?.name, placeholder: 'Paracetamol 500mg' },
   { name: 'category', label: 'Category', value: p?.category, placeholder: 'Pain relief' },
@@ -190,6 +231,7 @@ export default function TenantRoutes() {
       <Route index element={<Overview />} />
       <Route path="stores" element={<Stores />} />
       <Route path="staff" element={<Staff />} />
+      <Route path="customers" element={<Customers />} />
       <Route path="products" element={<Products />} />
       <Route path="profile" element={<Profile />} />
       <Route path="*" element={<Overview />} />

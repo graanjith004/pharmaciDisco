@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { HashRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import type { Role } from '../api/types'
 import { Toasts } from '../components/Toasts'
 import { Loading } from '../components/ui'
@@ -12,7 +12,8 @@ import { Shell } from './Shell'
 const AdminRoutes = lazy(() => import('../features/admin/routes'))
 const TenantRoutes = lazy(() => import('../features/tenant/routes'))
 const StaffRoutes = lazy(() => import('../features/staff/routes'))
-const AREAS = [['admin', AdminRoutes], ['tenant', TenantRoutes], ['user', StaffRoutes]] as const
+const CustomerRoutes = lazy(() => import('../features/customer/routes'))
+const AREAS = [['admin', AdminRoutes], ['tenant', TenantRoutes], ['user', StaffRoutes], ['customer', CustomerRoutes]] as const
 
 /**
  * Sends people to their own workspace. This keeps the screens tidy;
@@ -22,7 +23,8 @@ function RequireRole({ role }: { role: Role }) {
   const mine = useAppSelector((s) => s.session.user?.role)
   if (!mine) return <Navigate to="/login" replace />
   if (mine !== role) return <Navigate to={homeOf(mine)} replace />
-  return <Shell role={role} />
+  // Customers get the MediCart store layout instead of the back-office shell.
+  return role === 'customer' ? <Outlet /> : <Shell role={role} />
 }
 
 export function App() {

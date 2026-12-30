@@ -5,7 +5,7 @@
  */
 import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import type { LogAction, Page, Role, SaleLine, Status, User } from '../api/types'
-import { DEMO_PASSWORD, seed, type Db } from './seed'
+import { CUSTOMERS, DEMO_PASSWORD, seed, type Db } from './seed'
 
 const KEY = 'retail-demo-db-v1'
 let memory: Db | null = null
@@ -13,9 +13,19 @@ let memory: Db | null = null
 function load(): Db {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as Db
+    if (raw) return withCustomers(JSON.parse(raw) as Db)
   } catch { /* fall through to memory */ }
   return (memory ??= seed())
+}
+/** Browsers that saved the demo before customers existed get the demo customers added. */
+function withCustomers(db: Db): Db {
+  if (!db.users.some((u) => u.role === 'customer')) {
+    CUSTOMERS.forEach(([name, email], i) => {
+      if (!db.users.some((u) => u.email === email))
+        db.users.push({ id: `t1-c${i + 1}`, name, email, role: 'customer', status: 'Active', tenantId: 't1', updatedAt: now() })
+    })
+  }
+  return db
 }
 function save(db: Db) {
   memory = db
@@ -83,6 +93,7 @@ const myStores = ({ db, me }: Ctx) => me.role === 'admin' ? db.stores : db.store
 const myProducts = ({ db, me }: Ctx) =>
   db.products.filter((p) => p.tenantId === me.tenantId && (me.role === 'tenant' || p.storeId === me.storeId))
 const myStaff = ({ db, me }: Ctx) => db.users.filter((u) => u.role === 'user' && u.tenantId === me.tenantId)
+const myCustomers = ({ db, me }: Ctx) => db.users.filter((u) => u.role === 'customer' && u.tenantId === me.tenantId)
 
 const showTenant = (db: Db, t: Db['tenants'][number]) =>
   ({ ...t, stores: db.stores.filter((s) => s.tenantId === t.id).length })
@@ -95,7 +106,7 @@ const showProduct = (db: Db, p: Db['products'][number]) => ({
 
 type Handler = (ctx: Ctx) => unknown
 const routes: Record<string, [Role[], Handler]> = {
-  'PATCH /me': [['admin', 'tenant', 'user'], ({ db, me, body }) => {
+  'PATCH /me': [['admin', 'tenant', 'user', 'customer'], ({ db, me, body }) => {
     me.name = text(body, 'name', 'Name')
     me.updatedAt = now()
     return showUser(db, me)
@@ -120,6 +131,7 @@ const routes: Record<string, [Role[], Handler]> = {
     return {
       stores: myStores(c).length,
       staff: myStaff(c).filter((u) => u.status === 'Active').length,
+      customers: myCustomers(c).filter((u) => u.status === 'Active').length,
       lowStock: myProducts(c).filter((p) => p.stock <= p.reorderAt).length,
       revenueToday: week[6].total,
       week,
@@ -203,6 +215,27 @@ const routes: Record<string, [Role[], Handler]> = {
     if ('status' in c.body) u.status = statusOf(c.body.status)
     u.updatedAt = now()
     log(c, 'update', 'status' in c.body ? `${u.name} set to ${u.status}` : `${u.name} details updated`)
+    return showUser(c.db, u)
+  }],
+
+  // Online customers: created and managed by the tenant, the same way as staff, but with no store.
+  'GET /customers': [['tenant'], (c) =>
+    paginate(myCustomers(c).map((u) => showUser(c.db, u)), c, (u) => `${u.name} ${u.email}`)],
+  'POST /customers': [['tenant'], (c) => {
+    const u: User = {
+      id: uid(), name: text(c.body, 'name', 'Name'), email: uniqueEmail(c.db, text(c.body, 'email', 'Email')),
+      role: 'customer', status: 'Active', tenantId: c.me.tenantId, updatedAt: now(),
+    }
+    c.db.users.unshift(u)
+    log(c, 'create', `${u.name} added as a customer`)
+    return showUser(c.db, u)
+  }],
+  'PATCH /customers/:id': [['tenant'], (c) => {
+    const u = find(myCustomers(c), c.id, 'Customer')
+    if ('name' in c.body) u.name = text(c.body, 'name', 'Name')
+    if ('status' in c.body) u.status = statusOf(c.body.status)
+    u.updatedAt = now()
+    log(c, 'update', 'status' in c.body ? `Customer ${u.name} set to ${u.status}` : `Customer ${u.name} details updated`)
     return showUser(c.db, u)
   }],
 

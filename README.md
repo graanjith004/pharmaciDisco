@@ -1,12 +1,15 @@
 # pharmaciDisco
 
-A pharmacy retail SaaS front end with three workspaces behind one login.
+A pharmacy retail SaaS front end with four workspaces behind one login.
 
 | Role | Lands on | Can do |
 |---|---|---|
 | Admin | Dashboard | Create, edit and deactivate tenants, manage stores, read audit logs |
 | Tenant (pharmacy owner) | Overview | Manage their own stores, staff and products, see sales |
 | Staff (`user` in the API) | Sell | Make sales, update stock, see their own sales |
+| Customer (`customer`) | MediCart store | Browse by category, search by brand or salt, sort and filter, check stock and add to cart, subscribe and save, upload a prescription, save a profile with photo, place an order |
+
+Tenants create customer accounts on their **Customers** page, the same way they add staff.
 
 ## Run it
 
@@ -16,7 +19,8 @@ npm run dev
 ```
 
 It starts on a built-in demo backend, so there is no server to run and nothing to pay for.
-Demo accounts: `admin@retail.test`, `tenant@retail.test`, `user@retail.test`. Password: `demo1234`.
+Demo accounts: `admin@retail.test`, `tenant@retail.test`, `user@retail.test`, `customer@retail.test`. Password: `demo1234`.
+In the store, pincodes starting with 5 or 6 get delivery (600xxx the same day).
 
 To see live updates, open two tabs and sign in with a different role in each. A sale in the staff tab reaches the admin's audit log within 5 seconds.
 

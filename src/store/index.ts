@@ -3,6 +3,8 @@ import { setupListeners } from '@reduxjs/toolkit/query'
 import { useDispatch, useSelector } from 'react-redux'
 import { api } from '../api/api'
 import cart from './cartSlice'
+import { shopApi } from '../features/customer/api'
+import shop, { SHOP_KEY } from '../features/customer/slice'
 import session, { SESSION_KEY, signedIn, signedOut, userChanged } from './sessionSlice'
 import { tabStorage } from './storage'
 import ui, { synced, wentOffline } from './uiSlice'
@@ -10,8 +12,8 @@ import ui, { synced, wentOffline } from './uiSlice'
 const effects = createListenerMiddleware()
 
 export const store = configureStore({
-  reducer: { [api.reducerPath]: api.reducer, session, ui, cart },
-  middleware: (getDefault) => getDefault().prepend(effects.middleware).concat(api.middleware),
+  reducer: { [api.reducerPath]: api.reducer, [shopApi.reducerPath]: shopApi.reducer, session, ui, cart, shop },
+  middleware: (getDefault) => getDefault().prepend(effects.middleware).concat(api.middleware, shopApi.middleware),
 })
 
 export type RootState = ReturnType<typeof store.getState>
@@ -29,9 +31,20 @@ for (const actionCreator of [signedIn, signedOut]) {
     effect: (_, { dispatch }) => {
       saveSession()
       dispatch(api.util.resetApiState()) // one account never sees another's cached data
+      dispatch(shopApi.util.resetApiState())
     },
   })
 }
+
+// Keep the customer's cart across reloads, writing at most every 300 ms (fast "+ + +" taps write once).
+effects.startListening({
+  predicate: (action) => action.type.startsWith('shop/') || action.type === signedOut.type,
+  effect: async (_, { cancelActiveListeners, delay, getState }) => {
+    cancelActiveListeners()
+    await delay(300)
+    try { localStorage.setItem(SHOP_KEY, JSON.stringify((getState() as RootState).shop)) } catch { /* memory only */ }
+  },
+})
 
 // Header "Live" pill: when did data last arrive, and is the server reachable?
 effects.startListening({

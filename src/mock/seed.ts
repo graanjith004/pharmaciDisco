@@ -39,6 +39,13 @@ const PRODUCTS: [string, string, number, number][] = [
 ]
 const DAY = 86_400_000
 
+/** Online shoppers of ABC Pharmacy. The first one is the demo customer. */
+export const CUSTOMERS: [string, string][] = [
+  ['Meena Raj', 'customer@retail.test'],
+  ['Karthik S', 'karthik@shop.test'],
+  ['Fathima N', 'fathima@shop.test'],
+]
+
 export function seed(now = Date.now()): Db {
   const ago = (ms: number) => new Date(now - ms).toISOString()
   const db: Db = { tenants: [], stores: [], users: [], products: [], sales: [], logs: [] }
@@ -65,6 +72,8 @@ export function seed(now = Date.now()): Db {
       }))
     }
   })
+
+  CUSTOMERS.forEach(([name, email], i) => person(`t1-c${i + 1}`, name, email, 'customer', { tenantId: 't1' }))
 
   // A week of sales for the demo tenant, so its chart has a shape.
   ;[9, 12, 7, 14, 11, 16, 5].forEach((qty, i) => {

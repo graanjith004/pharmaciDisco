@@ -16,7 +16,7 @@ const update = (url: string) => ({ id, ...body }: { id: string }) => ({ url: `${
 
 export const api = createApi({
   baseQuery,
-  tagTypes: ['Tenant', 'Store', 'Staff', 'Product', 'Sale', 'Log', 'Stats'],
+  tagTypes: ['Tenant', 'Store', 'Staff', 'Customer', 'Product', 'Sale', 'Log', 'Stats'],
   endpoints: (b) => ({
     login: b.mutation<Session, { email: string; password: string }>({ query: create('/auth/login') }),
     updateMe: b.mutation<User, { name: string }>({
@@ -62,6 +62,14 @@ export const api = createApi({
     }),
     updateStaff: b.mutation<User, Patch<User>>({
       query: update('/users'), invalidatesTags: ['Staff', 'Stats', 'Log'],
+    }),
+
+    customers: b.query<Page<User>, ListParams>({ query: list('/customers'), providesTags: ['Customer'] }),
+    createCustomer: b.mutation<User, object>({
+      query: create('/customers'), invalidatesTags: ['Customer', 'Stats', 'Log'],
+    }),
+    updateCustomer: b.mutation<User, Patch<User>>({
+      query: update('/customers'), invalidatesTags: ['Customer', 'Stats', 'Log'],
     }),
 
     products: b.query<Page<Product>, ListParams>({ query: list('/products'), providesTags: ['Product'] }),

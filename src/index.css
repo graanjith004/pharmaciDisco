@@ -15,6 +15,7 @@
 /* Each role gets its own accent, so it is always clear whose workspace this is. */
 [data-role='tenant'] { --primary: #0d7a5f; --tint: #e0f5ed; --on-tint: #065f46; }
 [data-role='user'] { --primary: #a73a00; --tint: #ffede4; --on-tint: #7a2a00; }
+[data-role='customer'] { --primary: #0f766e; --tint: #ccfbf1; --on-tint: #115e59; }
 
 [data-theme='dark'] {
   color-scheme: dark;
@@ -27,6 +28,7 @@
 }
 [data-theme='dark'][data-role='tenant'] { --primary: #7adbb8; --on-primary: #00382a; --tint: #143a2f; --on-tint: #b5f2dc; }
 [data-theme='dark'][data-role='user'] { --primary: #ffb599; --on-primary: #5a1c00; --tint: #47230f; --on-tint: #ffdccd; }
+[data-theme='dark'][data-role='customer'] { --primary: #5eead4; --on-primary: #003731; --tint: #10372f; --on-tint: #b2f5ea; }
 
 @theme inline {
   --color-surface: var(--surface); --color-card: var(--card); --color-sunken: var(--sunken); --color-line: var(--line);

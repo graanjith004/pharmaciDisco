@@ -58,3 +58,24 @@ describe('changes', () => {
     expect(stock()).toBe(5)
   })
 })
+
+describe('customers', () => {
+  it('lets the demo customer sign in', () => {
+    const s = handle('POST', '/auth/login', {}, { email: 'customer@retail.test', password: 'demo1234' }, null) as Session
+    expect(s.user.role).toBe('customer')
+  })
+  it('lets a tenant add and deactivate customers, and no one else', () => {
+    const made = handle('POST', '/customers', {}, { name: 'New Shopper', email: 'new@shop.test' }, tenant) as { id: string; role: string }
+    expect(made.role).toBe('customer')
+    const list = handle('GET', '/customers', {}, {}, tenant) as Page<{ id: string; tenantId: string }>
+    expect(list.items.every((u) => u.tenantId === 't1')).toBe(true)
+    expect(list.items.some((u) => u.id === made.id)).toBe(true)
+    handle('PATCH', `/customers/${made.id}`, {}, { status: 'Inactive' }, tenant)
+    expect(status(() => handle('POST', '/auth/login', {}, { email: 'new@shop.test', password: 'demo1234' }, null))).toBe(403)
+    expect(status(() => handle('GET', '/customers', {}, {}, staff))).toBe(403)
+  })
+  it('keeps customers out of the back office', () => {
+    const c = login('customer@retail.test')
+    for (const path of ['/products', '/sales', '/users', '/tenant/stats']) expect(status(() => handle('GET', path, {}, {}, c))).toBe(403)
+  })
+})
