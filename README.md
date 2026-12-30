@@ -42,7 +42,7 @@ src/api/         Every endpoint, in one RTK Query file, and the shared types
 src/store/       Redux slices: session, ui, cart
 src/hooks/       useLive, useListState, useNotify, useDebounced, useSlashFocus
 src/components/  Reusable UI. ResourceTable and FormDrawer build most screens
-src/features/    admin, tenant, staff, plus shared pieces
+src/features/    admin, tenant, staff, customer (the MediCart store), plus shared pieces
 src/app/         Routes, role guard, menus, page shell
 src/mock/        Demo backend
 ```
